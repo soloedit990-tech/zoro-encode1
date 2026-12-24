@@ -348,14 +348,23 @@ try:
             codec = str(USER_SETTINGS.get('codec') or 'libx264').split()[0]
             audiocodec = str(USER_SETTINGS.get('audiocodec') or 'copy').split()[0]
             audio_bitrate = USER_SETTINGS.get('audio') or 'Original'
-            tune = USER_SETTINGS.get('tune') or 'None'
+            # Tune sanitize: ffmpeg sirf in values ko maanta hai (case-insensitive).
+            # BUG FIX (2026-12-24): pehle `tune != "None"` (capital N) check tha,
+            # isliye `/tune none` (chhota) save karne par bhi `-tune none` ffmpeg ko
+            # jaata tha -> "Error while opening encoder" + valid tune list print!
+            _VALID_TUNES = {'film', 'animation', 'grain', 'stillimage',
+                            'psnr', 'ssim', 'fastdecode', 'zerolatency'}
+            _tune_parts = str(USER_SETTINGS.get('tune') or '').split()
+            tune = _tune_parts[0].lower() if _tune_parts else ''
+            if tune not in _VALID_TUNES:
+                tune = ''  # none/None/invalid/galat-kuch bhi -> skip
             bit_depth = USER_SETTINGS.get('bit') or '8bit'
             fps = USER_SETTINGS.get('fps') or 'Original'
             
             v_args = ['-c:v', codec, '-preset', preset]
             if codec != 'copy':
                 v_args.extend(['-crf', crf])
-                if tune and tune != "None": v_args.extend(['-tune', str(tune).split()[0]])
+                if tune: v_args.extend(['-tune', tune])
                 if bit_depth and '10bit' in str(bit_depth): v_args.extend(['-pix_fmt', 'yuv420p10le'])
                 elif bit_depth and '8bit' in str(bit_depth): v_args.extend(['-pix_fmt', 'yuv420p'])
                 else: v_args.extend(['-pix_fmt', 'yuv420p'])
