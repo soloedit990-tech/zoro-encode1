@@ -569,12 +569,9 @@ try:
                 target_chat = int(DUMP_ID) if DUMP_ID != "none" else CHAT_ID
                 thread = int(THREAD_ID) if THREAD_ID != "none" else None
                 
-                # Completion caption — labels BOLD (user: "compress, hardsub,
-                # softsub hokar jab aata hai texts bold dena") — HTML parse
-                cap = (f"✅ <b>{TASK_TYPE.upper()} COMPLETE</b>\n"
-                       f"📦 <b>File:</b> <code>{html.escape(str(RENAME))}</code>")
-                if USER_ID:
-                    cap += f"\n👤 <b>Requested By:</b> <a href=\"tg://user?id={USER_ID}\">User</a>"
+                # Completion caption — sirf BOLD FILE NAME, koi prefix nahi
+                # (user: "File: prefix remove — bass name rahe")
+                cap = f"<b>{html.escape(str(RENAME))}</b>"
                 
                 try:
                     if up_format == "video":
